@@ -1,0 +1,86 @@
+service: image-to-ad-backend
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  environment:
+    NODE_ENV: production
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:PutObject
+            - s3:GetObject
+            - s3:DeleteObject
+          Resource: "arn:aws:s3:::image-to-ad-uploads/*"
+
+functions:
+  upload:
+    handler: handlers/upload.handler
+    events:
+      - http:
+          path: /api/upload
+          method: post
+          cors: true
+    timeout: 30
+    memorySize: 512
+
+  generateAd:
+    handler: handlers/generateAd.handler
+    events:
+      - http:
+          path: /api/generate-ad
+          method: post
+          cors: true
+    timeout: 10
+    memorySize: 256
+
+  getTemplates:
+    handler: handlers/templates.handler
+    events:
+      - http:
+          path: /api/templates
+          method: get
+          cors: true
+    timeout: 5
+    memorySize: 128
+
+  generateVariations:
+    handler: handlers/variations.handler
+    events:
+      - http:
+          path: /api/generate-variations
+          method: post
+          cors: true
+    timeout: 15
+    memorySize: 256
+
+resources:
+  Resources:
+    UploadsBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: image-to-ad-uploads-${self:provider.stage}
+        CorsConfiguration:
+          CorsRules:
+            - AllowedOrigins:
+                - '*'
+              AllowedHeaders:
+                - '*'
+              AllowedMethods:
+                - GET
+                - PUT
+                - POST
+                - DELETE
+                - HEAD
+              MaxAge: 3000
+
+plugins:
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 3001
