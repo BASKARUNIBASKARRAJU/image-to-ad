@@ -1,238 +1,117 @@
-# Image-to-Ad Generator
+# Image-to-Ad
 
-A full-stack application that generates professional advertising content from user-uploaded images. Upload any image and instantly create stunning ads with multiple templates and styles.
+A full-stack prototype for creating advertising previews from uploaded images. Choose from five visual templates, generate variations, and optionally use OpenAI for image analysis and advertising copy.
 
-## Features
+**React · Node.js · Express · OpenAI API · Tailwind CSS**
 
-- 🖼️ **Image Upload**: Drag & drop or browse to upload images (JPG, PNG, GIF, WebP)
-- 🎨 **Multiple Templates**: Choose from 5 professional ad templates with different layouts and styles
-- ⚡ **Instant Generation**: Create ads in seconds with AI-powered content generation
-- 📱 **Responsive Design**: Beautiful UI built with React and Tailwind CSS
-- 🔄 **Multiple Variations**: Generate all template variations at once to compare
-- 💾 **Local Storage**: Images stored locally on the server
+## How it works
 
-## Tech Stack
+1. Upload a JPG, PNG, GIF, or WebP image, up to 5 MB.
+2. Choose a template, or use the suggested template when AI analysis succeeds.
+3. Generate a headline, description, and call to action.
+4. Preview a single ad or compare template variations.
 
-### Backend
-- **Node.js** with Express
-- **Multer** for file upload handling
-- **CORS** enabled for cross-origin requests
+| Mode | Behavior | Requirements |
+| --- | --- | --- |
+| Template only | Combines the image with predefined copy and one of five layouts. | Local backend and frontend; no model API key. |
+| AI assisted | Uses GPT-4o to analyze the image and generate copy, with optional custom instructions. | An OpenAI API key, model access, and an image URL the provider can retrieve. |
 
-### Frontend
-- **React 18** with hooks
-- **Vite** for fast development and building
-- **Tailwind CSS** for styling
-- **Modern ES6+** syntax
+AI integration is implemented in the current backend. Provider failures can leave the uploaded image available without analysis. AI generation endpoints report errors when the provider is unavailable; template generation remains a separate path.
 
-## Project Structure
+## Architecture
 
-```
-cloud-project/
-├── backend/
-│   ├── server.js          # Express server with API endpoints
-│   ├── package.json       # Backend dependencies
-│   └── uploads/           # Uploaded images directory
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── ImageUploader.jsx    # Image upload component
-│   │   │   ├── AdPreview.jsx        # Ad preview component
-│   │   │   └── TemplateSelector.jsx # Template selection component
-│   │   ├── App.jsx        # Main application component
-│   │   ├── main.jsx       # React entry point
-│   │   └── index.css      # Global styles with Tailwind
-│   ├── index.html         # HTML template
-│   ├── package.json       # Frontend dependencies
-│   ├── vite.config.js     # Vite configuration
-│   └── tailwind.config.js # Tailwind configuration
-└── README.md              # This file
+The React frontend calls an Express API. Multer stores uploads on the backend filesystem. The backend supplies template definitions and calls OpenAI when configured.
+
+```text
+frontend/        React 18, Vite, Tailwind CSS
+backend/
+  server.js      Default API entry point used by npm start
+  uploads/       Locally stored uploaded images
+deployment/      Deployment examples
 ```
 
-## Installation
+The repository also retains `server-ai.js` and `server-static.js`. The instructions below use `server.js`.
 
-### Prerequisites
-- Node.js (v16 or higher)
-- npm or yarn
+## Run locally
 
-### Backend Setup
+Use Node.js 22 LTS and npm. The template-only path is the simplest local demonstration.
 
-1. Navigate to the backend directory:
-```bash
-cd backend
-```
+### Start the backend
 
-2. Install dependencies:
-```bash
+```sh
+git clone https://github.com/BASKARUNIBASKARRAJU/image-to-ad.git
+cd image-to-ad/backend
 npm install
-```
-
-3. Start the backend server:
-```bash
 npm start
 ```
 
-The backend server will run on `http://localhost:3001`
+The default backend address is **http://localhost:8080**. Check **http://localhost:8080/api/health** for server status and whether an AI key is configured. For development with automatic restarts, use `npm run dev`.
 
-For development with auto-reload:
-```bash
-npm run dev
-```
+### Start the frontend
 
-### Frontend Setup
+In a second terminal, from the repository root:
 
-1. Navigate to the frontend directory:
-```bash
+```sh
 cd frontend
-```
-
-2. Install dependencies:
-```bash
 npm install
-```
-
-3. Create a `.env` file (optional):
-```bash
-echo "VITE_API_URL=http://localhost:3001" > .env
-```
-
-4. Start the development server:
-```bash
 npm run dev
 ```
 
-The frontend will run on `http://localhost:3000` and open automatically in your browser.
+Open **http://localhost:3000**. The frontend defaults to the backend on port 8080. For a different backend address, add this to `frontend/.env.local` and restart Vite:
 
-## Usage
-
-1. **Upload an Image**:
-   - Drag and drop an image file onto the upload area, or
-   - Click "Browse Files" to select an image from your computer
-
-2. **Choose a Template**:
-   - Browse through the available templates
-   - Click on a template to generate an ad with that style
-
-3. **Generate Variations** (Optional):
-   - Click "Generate All Variations" to see your image in all available templates
-   - Compare different styles and layouts side by side
-
-4. **View Your Ad**:
-   - See your generated ad with professional copy and styling
-   - Each template includes a headline, description, and call-to-action button
-
-## API Endpoints
-
-### POST `/api/upload`
-Upload an image file
-- **Body**: FormData with `image` field
-- **Response**: `{ success, imageUrl, filename }`
-
-### POST `/api/generate-ad`
-Generate a single ad with a specific template
-- **Body**: `{ imageUrl, templateId }`
-- **Response**: `{ success, ad }`
-
-### GET `/api/templates`
-Get all available templates
-- **Response**: `{ success, templates }`
-
-### POST `/api/generate-variations`
-Generate ads with all templates
-- **Body**: `{ imageUrl }`
-- **Response**: `{ success, variations }`
-
-## Available Templates
-
-1. **Premium Product Launch** - Dark hero layout with bold CTA
-2. **Seasonal Sale** - Split layout with prominent discount messaging
-3. **Minimalist Elegance** - Centered layout with clean design
-4. **Bold & Vibrant** - Full-bleed layout with overlay text
-5. **Professional Service** - Split layout for B2B services
-
-## Building for Production
-
-### Backend
-```bash
-cd backend
-npm start
+```dotenv
+VITE_API_URL=http://localhost:8080
 ```
 
-### Frontend
-```bash
+### Enable AI generation
+
+Create `backend/.env`, which is ignored by Git, with your own configuration:
+
+```dotenv
+PORT=8080
+OPENAI_API_KEY=your_key_here
+```
+
+Restart the backend. Model calls can incur provider charges. The current implementation passes an image URL to OpenAI: a localhost upload URL is not reachable by the provider. Use an appropriately hosted image endpoint for an AI demonstration; local template previews do not require that access.
+
+## API overview
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/health` | Server status and AI configuration flag. |
+| `GET /api/templates` | Available template definitions. |
+| `POST /api/upload` | Upload an image as multipart field `image`. |
+| `POST /api/upload-and-analyze` | Upload and attempt AI analysis. |
+| `POST /api/generate-ad` | Generate a template-based ad from `imageUrl` and `templateId`. |
+| `POST /api/generate-variations` | Generate predefined template variations. |
+| `POST /api/generate-ai-ad` | Generate AI copy; supports analysis, template selection, and custom instructions. |
+| `POST /api/generate-ai-variations` | Generate AI copy for multiple templates. |
+
+## Development status
+
+This is an application prototype. Uploads are stored on local disk, and the default API has no authentication layer. Use non-sensitive sample images for demonstrations.
+
+Remaining improvements include image export, saved projects, a custom template editor, and a deployment configuration suitable for sustained use.
+
+To build the frontend:
+
+```sh
 cd frontend
 npm run build
 ```
 
-The built files will be in the `frontend/dist` directory. You can serve them with any static file server or deploy to platforms like Vercel, Netlify, or AWS.
+Setup instructions were checked against the committed scripts and source. This documentation update does not establish a new end-to-end or live-provider test result.
 
-## Configuration
+## Further documentation
 
-### Backend Port
-Change the port in `backend/server.js`:
-```javascript
-const PORT = process.env.PORT || 3001;
-```
+- [AI integration guide](AI_INTEGRATION_GUIDE.md)
+- [AWS deployment guide](AWS_DEPLOYMENT_GUIDE.md)
+- [Deployment examples](deployment/)
 
-### Frontend API URL
-Update the API URL in `frontend/.env`:
-```
-VITE_API_URL=http://your-backend-url:port
-```
+These guides describe additional approaches; use the ports and default entry point above for the current local setup.
 
-## File Upload Limits
+## Contributing and licensing
 
-- Maximum file size: 5MB
-- Allowed formats: JPEG, JPG, PNG, GIF, WebP
-- Files are stored in `backend/uploads/` directory
+Issues and pull requests are welcome. Include reproduction steps for bugs and describe the behavior a proposed change should provide.
 
-## Development
-
-### Backend Development
-```bash
-cd backend
-npm run dev  # Uses nodemon for auto-reload
-```
-
-### Frontend Development
-```bash
-cd frontend
-npm run dev  # Hot module replacement enabled
-```
-
-## Troubleshooting
-
-**Images not uploading:**
-- Check that the backend server is running
-- Verify file size is under 5MB
-- Ensure file format is supported
-
-**CORS errors:**
-- Verify backend CORS is enabled
-- Check API URL configuration in frontend
-
-**Template not displaying:**
-- Clear browser cache
-- Check browser console for errors
-- Verify backend is returning correct template data
-
-## Future Enhancements
-
-- [ ] AI-powered copy generation using OpenAI or similar APIs
-- [ ] Custom template editor
-- [ ] Download ads as images
-- [ ] Social media format presets (Instagram, Facebook, etc.)
-- [ ] User accounts and saved ads
-- [ ] Advanced image editing capabilities
-- [ ] Analytics and A/B testing
-
-## License
-
-MIT
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
----
-
-Built with ❤️ using React, Node.js, and Tailwind CSS
+The backend package metadata declares MIT. A standalone repository license file has not yet been added.
